@@ -318,6 +318,12 @@
 
 /* ---------- small screens ---------- */
 
+@media (max-width: 400px) {
+  .site-nav { gap: 13px; }
+  .site-nav a { font-size: 12.5px; }
+  .brand-name { font-size: 19px; }
+}
+
 @media (max-width: 920px) {
   .site-claim { display: none; }
   .acts { padding: 18px 16px 6px; }

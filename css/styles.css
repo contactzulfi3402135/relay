@@ -87,7 +87,7 @@ input { font-family: inherit; }
 .saved-dot.show { opacity: 1; }
 
 .topbar-right { display: flex; align-items: center; gap: 8px; }
-.runs-count { color: var(--muted); font-family: var(--mono); font-size: 12px; margin-right: 4px; }
+.runs-count { color: var(--muted); font-family: var(--mono); font-size: 12px; margin-right: 4px; white-space: nowrap; }
 
 .btn {
   border: 1px solid var(--node-border);
