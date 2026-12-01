@@ -9,17 +9,19 @@ function uid(prefix) { return prefix + '-' + (uidCounter++) + '-' + Math.random(
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 function defaultState() {
-  const t = { id: uid('n'), type: 'trigger-form', x: 56, y: 196 };
-  const a = { id: uid('n'), type: 'agent', x: 368, y: 178, model: 0, tools: [true, true, true, true] };
-  const e = { id: uid('n'), type: 'action-email', x: 724, y: 96 };
-  const c = { id: uid('n'), type: 'action-crm', x: 724, y: 316 };
+  const t = { id: uid('n'), type: 'trigger-form', x: 40, y: 215 };
+  const a = { id: uid('n'), type: 'agent', x: 330, y: 170, model: 0, tools: [true, true, true, true] };
+  const e = { id: uid('n'), type: 'action-email', x: 636, y: 72 };
+  const c = { id: uid('n'), type: 'action-crm', x: 636, y: 262 };
+  const cal = { id: uid('n'), type: 'action-calendar', x: 636, y: 452 };
   return {
     name: 'New lead follow-up',
-    nodes: [t, a, e, c],
+    nodes: [t, a, e, c, cal],
     edges: [
       { id: uid('e'), from: t.id, to: a.id },
       { id: uid('e'), from: a.id, to: e.id },
-      { id: uid('e'), from: a.id, to: c.id }
+      { id: uid('e'), from: a.id, to: c.id },
+      { id: uid('e'), from: a.id, to: cal.id }
     ],
     runs: 0,
     leadIndex: 0,
@@ -27,6 +29,12 @@ function defaultState() {
     cal: SEED_CAL.map(r => ({ ...r }))
   };
 }
+
+/* Was there a saved workflow before this page loaded? The presentation
+   layer uses it to decide whether the first run may play itself. */
+const hadSavedState = (() => {
+  try { return !!localStorage.getItem(STORE_KEY); } catch (err) { return false; }
+})();
 
 let state = loadState();
 let selectedNodeId = null;
@@ -480,6 +488,7 @@ renderAll();
 
 window.Relay = {
   get state() { return state; },
+  hadSavedState,
   save, toast, switchTab, markBadge,
   renderCRM, renderCal, renderEdges, updateRuns,
   nodeById, nodeEl, setNodeStatus, refreshNodeBody

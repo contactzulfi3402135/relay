@@ -3,8 +3,16 @@
 
 (function () {
   const R = window.Relay;
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  /* The presentation layer can ask the run to settle instantly
+     (Skip intro, or a visitor who prefers reduced motion). */
+  const sleep = ms => new Promise(r => setTimeout(r, window.__relayFast ? 30 : ms));
   let running = false;
+
+  /* Tell the page which act of the run we're in (the act rail + documents
+     live in present.js; this stays a no-op without it). */
+  function act(name) {
+    if (window.RelayActs) window.RelayActs.set(name);
+  }
 
   const logEl = document.getElementById('runLog');
   const runBtn = document.getElementById('runBtn');
@@ -179,6 +187,7 @@
     const reached = new Set(order.map(n => n.id));
 
     log('Run #' + (st.runs + 1) + ' — a test lead is coming through the website form.', 'is-head');
+    act('arrive');
 
     // 1 · trigger fires
     markNode(trigger.id, 'running');
@@ -201,6 +210,7 @@
       markNode(node.id, 'running');
 
       if (node.type === 'agent') {
+        act('read');
         setRuntime(node.id, '<div class="agent-thinking"><span class="think-dots"><span></span><span></span><span></span></span>Reading the message and the form fields…</div>');
         log('The agent is reading the message — what the job is, what it might be worth, how soon they want it.');
         await sleep(1600);
@@ -209,7 +219,9 @@
           '<div class="analysis"><div class="analysis-top"><span class="score">' + lead.score + '<small>/100</small></span>' +
           '<span class="intent">' + lead.intent + '</span></div><div class="chips">' + chips + '</div></div>');
         log('Scored <b>' + lead.score + '/100</b> — ' + lead.intent.toLowerCase() + '. Budget: ' + lead.budget + '. Prefers: ' + lead.contactPref.toLowerCase() + '.');
+        act('decide');
       } else if (ACTION_RUNNERS[node.type]) {
+        act('act');
         await ACTION_RUNNERS[node.type](node, lead);
       } else {
         await sleep(600);
@@ -229,6 +241,7 @@
     R.updateRuns();
     R.save(false);
     log('Run finished. The follow-up that used to wait until morning is already done.', 'is-done');
+    if (window.RelayActs) window.RelayActs.finish(lead);
 
     running = false;
     runBtn.disabled = false;
@@ -251,6 +264,7 @@
       document.getElementById('emailDraft').hidden = true;
       document.getElementById('emailEmpty').hidden = false;
       ['badgeEmail', 'badgeCrm', 'badgeCal'].forEach(id => { document.getElementById(id).hidden = true; });
+      if (window.RelayActs) window.RelayActs.reset();
     }
   };
 })();
